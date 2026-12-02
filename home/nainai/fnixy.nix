@@ -32,6 +32,9 @@
   home.packages = with pkgs; [
     nix-tree
     tailcat
+    duckdb
+    prek
+    sqlit-tui
   ];
   manual.manpages.enable = false; # Doc framework is broken, so let's stop updating this
   services.opensnitch-ui.enable = true;
