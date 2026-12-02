@@ -13,6 +13,7 @@ Refactor comments so that only WHY survives. Names and types explain WHAT; struc
 ## Delete on sight
 
 1. Narration — restates the code:
+
    ```python
    # increment counter        ← delete
    counter += 1
@@ -21,6 +22,7 @@ Refactor comments so that only WHY survives. Names and types explain WHAT; struc
    ```
 2. Section banners — `# ---- helpers ----`, `# // TODO section` separators. If a file needs banners, it needs splitting.
 3. Docstring paraphrase — docstring repeats what the signature already says:
+
    ```python
    def send_email(to: str, subject: str) -> None:
        """Sends an email to the recipient with the given subject."""  ← delete

@@ -61,7 +61,7 @@ EOF
 
 ## Verdict per comment
 
-Apply the `fact-check` skill's posture to each comment: prosecutor, not defense attorney — but here the *comment* is on trial, not the code.
+Apply the `fact-check` skill's posture to each comment: prosecutor, not defense attorney — but here the _comment_ is on trial, not the code.
 
 For each comment emit exactly:
 

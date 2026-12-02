@@ -24,9 +24,12 @@
  *   --extra "<text>"   extra instruction appended to the prompt
  */
 
-import type { ExtensionAPI, ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
 import fs from "node:fs/promises";
 import path from "node:path";
+import type {
+	ExtensionAPI,
+	ExtensionCommandContext,
+} from "@earendil-works/pi-coding-agent";
 
 const DEFAULT_BASE = "main";
 
@@ -53,9 +56,13 @@ function parseArgs(args: string | undefined): ParsedArgs {
 	let worktreePath: string | undefined;
 	let extra: string | undefined;
 
-	const readValue = (name: string, index: number): { value?: string; consumed: boolean } => {
+	const readValue = (
+		name: string,
+		index: number,
+	): { value?: string; consumed: boolean } => {
 		const token = tokens[index];
-		if (token.startsWith(`${name}=`)) return { value: token.slice(name.length + 1), consumed: false };
+		if (token.startsWith(`${name}=`))
+			return { value: token.slice(name.length + 1), consumed: false };
 		return { value: tokens[index + 1], consumed: true };
 	};
 
@@ -85,64 +92,133 @@ function parseArgs(args: string | undefined): ParsedArgs {
 		}
 		if (token === "--branch" || token.startsWith("--branch=")) {
 			const { value, consumed } = readValue("--branch", i);
-			if (!value?.trim()) return { ok: false, error: "--branch requires a value" };
+			if (!value?.trim())
+				return { ok: false, error: "--branch requires a value" };
 			branchName = value.trim();
 			if (consumed) i++;
 			continue;
 		}
 		if (token === "--base" || token.startsWith("--base=")) {
 			const { value, consumed } = readValue("--base", i);
-			if (!value?.trim()) return { ok: false, error: "--base requires a value" };
+			if (!value?.trim())
+				return { ok: false, error: "--base requires a value" };
 			base = value.trim();
 			if (consumed) i++;
 			continue;
 		}
 		if (token === "--extra" || token.startsWith("--extra=")) {
-			const value = token.startsWith("--extra=") ? token.slice("--extra=".length) : tokens.slice(i + 1).join(" ");
-			if (!value.trim()) return { ok: false, error: "--extra requires a value" };
+			const value = token.startsWith("--extra=")
+				? token.slice("--extra=".length)
+				: tokens.slice(i + 1).join(" ");
+			if (!value.trim())
+				return { ok: false, error: "--extra requires a value" };
 			extra = value.trim().replace(/^["']|["']$/g, "");
 			if (!token.startsWith("--extra=")) i = tokens.length;
 			continue;
 		}
-		if (token.startsWith("-")) return { ok: false, error: `Unknown argument '${token}'` };
-		if (change) return { ok: false, error: `Only one change name allowed (got '${change}' and '${token}')` };
+		if (token.startsWith("-"))
+			return { ok: false, error: `Unknown argument '${token}'` };
+		if (change)
+			return {
+				ok: false,
+				error: `Only one change name allowed (got '${change}' and '${token}')`,
+			};
 		change = token;
 	}
-	if (worktree && !branch) return { ok: false, error: "--worktree and --no-branch are mutually exclusive" };
-	if (branchName && !branch) return { ok: false, error: "--branch and --no-branch are mutually exclusive" };
-	return { ok: true, change, base, branch, branchName, worktree, worktreePath, extra };
+	if (worktree && !branch)
+		return {
+			ok: false,
+			error: "--worktree and --no-branch are mutually exclusive",
+		};
+	if (branchName && !branch)
+		return {
+			ok: false,
+			error: "--branch and --no-branch are mutually exclusive",
+		};
+	return {
+		ok: true,
+		change,
+		base,
+		branch,
+		branchName,
+		worktree,
+		worktreePath,
+		extra,
+	};
 }
 
-type ChangeEntry = { name: string; completedTasks?: number; totalTasks?: number; status?: string };
+type ChangeEntry = {
+	name: string;
+	completedTasks?: number;
+	totalTasks?: number;
+	status?: string;
+};
 
-async function listChanges(pi: ExtensionAPI): Promise<{ ok: true; changes: ChangeEntry[] } | { ok: false; error: string }> {
+async function listChanges(
+	pi: ExtensionAPI,
+): Promise<
+	{ ok: true; changes: ChangeEntry[] } | { ok: false; error: string }
+> {
 	let result: { stdout: string; stderr: string; code: number };
 	try {
 		result = await pi.exec("openspec", ["list", "--json"]);
 	} catch (error) {
-		return { ok: false, error: `openspec CLI not runnable: ${error instanceof Error ? error.message : String(error)}` };
+		return {
+			ok: false,
+			error: `openspec CLI not runnable: ${error instanceof Error ? error.message : String(error)}`,
+		};
 	}
-	if (result.code !== 0) return { ok: false, error: result.stderr.trim() || `openspec exited with code ${result.code}` };
+	if (result.code !== 0)
+		return {
+			ok: false,
+			error: result.stderr.trim() || `openspec exited with code ${result.code}`,
+		};
 	try {
 		const parsed = JSON.parse(result.stdout) as { changes?: ChangeEntry[] };
 		const changes = parsed.changes;
-		if (!Array.isArray(changes)) return { ok: false, error: "openspec list --json returned no 'changes' array" };
+		if (!Array.isArray(changes))
+			return {
+				ok: false,
+				error: "openspec list --json returned no 'changes' array",
+			};
 		return { ok: true, changes };
 	} catch (error) {
-		return { ok: false, error: `could not parse openspec list --json: ${error instanceof Error ? error.message : String(error)}` };
+		return {
+			ok: false,
+			error: `could not parse openspec list --json: ${error instanceof Error ? error.message : String(error)}`,
+		};
 	}
 }
 
 type Artifact = { id: string; status?: string };
-type Status = { schemaName?: string; artifacts?: Artifact[]; applyRequires?: string[] };
+type Status = {
+	schemaName?: string;
+	artifacts?: Artifact[];
+	applyRequires?: string[];
+};
 
-async function changeStatus(pi: ExtensionAPI, change: string): Promise<{ ok: true; status: Status } | { ok: false; error: string }> {
-	const { stdout, stderr, code } = await pi.exec("openspec", ["status", "--change", change, "--json"]);
-	if (code !== 0) return { ok: false, error: stderr.trim() || `openspec status exited with code ${code}` };
+async function changeStatus(
+	pi: ExtensionAPI,
+	change: string,
+): Promise<{ ok: true; status: Status } | { ok: false; error: string }> {
+	const { stdout, stderr, code } = await pi.exec("openspec", [
+		"status",
+		"--change",
+		change,
+		"--json",
+	]);
+	if (code !== 0)
+		return {
+			ok: false,
+			error: stderr.trim() || `openspec status exited with code ${code}`,
+		};
 	try {
 		return { ok: true, status: JSON.parse(stdout) as Status };
 	} catch (error) {
-		return { ok: false, error: `could not parse openspec status --json: ${error instanceof Error ? error.message : String(error)}` };
+		return {
+			ok: false,
+			error: `could not parse openspec status --json: ${error instanceof Error ? error.message : String(error)}`,
+		};
 	}
 }
 
@@ -167,7 +243,10 @@ async function detectTicket(changeDir: string): Promise<string | null> {
 	} catch {
 		return null;
 	}
-	entries.sort((a, b) => Number(b.startsWith("proposal")) - Number(a.startsWith("proposal")));
+	entries.sort(
+		(a, b) =>
+			Number(b.startsWith("proposal")) - Number(a.startsWith("proposal")),
+	);
 	for (const entry of entries) {
 		let text: string;
 		try {
@@ -203,18 +282,30 @@ async function remoteName(pi: ExtensionAPI): Promise<string | null> {
 }
 
 async function branchExists(pi: ExtensionAPI, name: string): Promise<boolean> {
-	const { code } = await pi.exec("git", ["rev-parse", "--verify", "--quiet", `refs/heads/${name}`]);
+	const { code } = await pi.exec("git", [
+		"rev-parse",
+		"--verify",
+		"--quiet",
+		`refs/heads/${name}`,
+	]);
 	return code === 0;
 }
 
 async function repoRoot(pi: ExtensionAPI): Promise<string | null> {
-	const { stdout, code } = await pi.exec("git", ["rev-parse", "--show-toplevel"]);
+	const { stdout, code } = await pi.exec("git", [
+		"rev-parse",
+		"--show-toplevel",
+	]);
 	if (code !== 0 || !stdout.trim()) return null;
 	return stdout.trim();
 }
 
 async function currentBranch(pi: ExtensionAPI): Promise<string | null> {
-	const { stdout, code } = await pi.exec("git", ["rev-parse", "--abbrev-ref", "HEAD"]);
+	const { stdout, code } = await pi.exec("git", [
+		"rev-parse",
+		"--abbrev-ref",
+		"HEAD",
+	]);
 	const branch = stdout.trim();
 	if (code !== 0 || !branch || branch === "HEAD") return null;
 	return branch;
@@ -238,12 +329,14 @@ async function createWorkBranch(
 	if (remote) {
 		const { code, stderr } = await pi.exec("git", ["fetch", remote, base]);
 		if (code === 0) startPoint = `${remote}/${base}`;
-		else fetchProblem = `git fetch ${remote} ${base} failed (${stderr.trim() || `exit ${code}`})`;
+		else
+			fetchProblem = `git fetch ${remote} ${base} failed (${stderr.trim() || `exit ${code}`})`;
 	}
 	if (!startPoint) {
 		// Local base is used only when the remote base is unreachable; the agent is
 		// told about it in the prompt so the staleness is visible.
-		if (!(await branchExists(pi, base))) return { ok: false, error: `${fetchProblem} and no local '${base}'` };
+		if (!(await branchExists(pi, base)))
+			return { ok: false, error: `${fetchProblem} and no local '${base}'` };
 		startPoint = base;
 	}
 
@@ -251,7 +344,11 @@ async function createWorkBranch(
 		? ["worktree", "add", "-b", name, worktreePath, startPoint]
 		: ["checkout", "-b", name, startPoint];
 	const { code, stderr } = await pi.exec("git", argv);
-	if (code !== 0) return { ok: false, error: stderr.trim() || `git ${argv.join(" ")} exited with ${code}` };
+	if (code !== 0)
+		return {
+			ok: false,
+			error: stderr.trim() || `git ${argv.join(" ")} exited with ${code}`,
+		};
 	return { ok: true, startPoint };
 }
 
@@ -264,7 +361,9 @@ function buildPrompt(input: {
 	worktreePath?: string;
 	extra?: string;
 }): string {
-	const branchLine = input.branch ? `Work branch: \`${input.branch}\`` : "Work branch: (detached HEAD)";
+	const branchLine = input.branch
+		? `Work branch: \`${input.branch}\``
+		: "Work branch: (detached HEAD)";
 	const baseLine = input.startPoint
 		? `Base branch: \`${input.base}\` (branched from \`${input.startPoint}\`)`
 		: `Base branch: \`${input.base}\` (branch not created by this command)`;
@@ -275,8 +374,12 @@ function buildPrompt(input: {
 	const worktreeLine = input.worktreePath
 		? `\nWorktree: \`${input.worktreePath}\` — the current checkout is on a different branch.\nRun every read, edit and command against paths under that worktree, not the cwd.`
 		: "";
-	const schemaLine = input.schemaName ? `\nSchema: \`${input.schemaName}\`` : "";
-	const extraBlock = input.extra ? `\n\n## Additional instruction from the user\n\n${input.extra}` : "";
+	const schemaLine = input.schemaName
+		? `\nSchema: \`${input.schemaName}\``
+		: "";
+	const extraBlock = input.extra
+		? `\n\n## Additional instruction from the user\n\n${input.extra}`
+		: "";
 
 	return `Implement OpenSpec change \`${input.change}\`. Work in two phases and do not skip phase 1.
 
@@ -357,7 +460,10 @@ export default function openspecImplementExtension(pi: ExtensionAPI) {
 				return;
 			}
 
-			const { code: repoCode } = await pi.exec("git", ["rev-parse", "--git-dir"]);
+			const { code: repoCode } = await pi.exec("git", [
+				"rev-parse",
+				"--git-dir",
+			]);
 			if (repoCode !== 0) {
 				ctx.ui.notify("Not a git repository", "error");
 				return;
@@ -367,7 +473,10 @@ export default function openspecImplementExtension(pi: ExtensionAPI) {
 			if (!listed.ok) {
 				// Abort instead of continuing: without the change list the agent would
 				// implement a guess.
-				ctx.ui.notify(`Could not list OpenSpec changes: ${listed.error}`, "error");
+				ctx.ui.notify(
+					`Could not list OpenSpec changes: ${listed.error}`,
+					"error",
+				);
 				return;
 			}
 
@@ -376,31 +485,49 @@ export default function openspecImplementExtension(pi: ExtensionAPI) {
 				const active = listed.changes.filter((c) => c.status !== "complete");
 				if (active.length === 1) change = active[0].name;
 				else if (active.length === 0) {
-					ctx.ui.notify("No active OpenSpec changes. Create one with /openspec-propose.", "error");
+					ctx.ui.notify(
+						"No active OpenSpec changes. Create one with /openspec-propose.",
+						"error",
+					);
 					return;
 				} else {
 					const names = active
-						.map((c) => `${c.name} (${c.completedTasks ?? 0}/${c.totalTasks ?? 0})`)
+						.map(
+							(c) =>
+								`${c.name} (${c.completedTasks ?? 0}/${c.totalTasks ?? 0})`,
+						)
 						.join(", ");
-					ctx.ui.notify(`Multiple active changes — pass one: ${names}`, "error");
+					ctx.ui.notify(
+						`Multiple active changes — pass one: ${names}`,
+						"error",
+					);
 					return;
 				}
 			} else if (!listed.changes.some((c) => c.name === change)) {
 				const names = listed.changes.map((c) => c.name).join(", ") || "(none)";
-				ctx.ui.notify(`Unknown change '${change}'. Available: ${names}`, "error");
+				ctx.ui.notify(
+					`Unknown change '${change}'. Available: ${names}`,
+					"error",
+				);
 				return;
 			}
 
 			const status = await changeStatus(pi, change);
 			if (!status.ok) {
-				ctx.ui.notify(`Could not read status of '${change}': ${status.error}`, "error");
+				ctx.ui.notify(
+					`Could not read status of '${change}': ${status.error}`,
+					"error",
+				);
 				return;
 			}
 			// Branching for a change whose tasks do not exist yet would leave an empty
 			// branch and send the agent implementing from an incomplete plan.
 			const missing = missingApplyArtifacts(status.status);
 			if (missing.length > 0) {
-				ctx.ui.notify(`'${change}' is not ready to apply — missing artifact(s): ${missing.join(", ")}. Use /openspec-update-change first.`, "error");
+				ctx.ui.notify(
+					`'${change}' is not ready to apply — missing artifact(s): ${missing.join(", ")}. Use /openspec-update-change first.`,
+					"error",
+				);
 				return;
 			}
 
@@ -411,24 +538,35 @@ export default function openspecImplementExtension(pi: ExtensionAPI) {
 				let branchName = parsed.branchName;
 				if (!branchName) {
 					const root = await repoRoot(pi);
-					const ticket = root ? await detectTicket(path.join(root, "openspec", "changes", change)) : null;
+					const ticket = root
+						? await detectTicket(path.join(root, "openspec", "changes", change))
+						: null;
 					branchName = ticket ? `${ticket}/${change}` : `openspec/${change}`;
 				}
 				if (await branchExists(pi, branchName)) {
-					ctx.ui.notify(`Branch '${branchName}' already exists. Check it out or pass --no-branch.`, "error");
+					ctx.ui.notify(
+						`Branch '${branchName}' already exists. Check it out or pass --no-branch.`,
+						"error",
+					);
 					return;
 				}
 
 				// A worktree leaves the current checkout alone, so dirty files are fine there.
 				if (!parsed.worktree && (await hasUncommittedChanges(pi))) {
-					ctx.ui.notify("Uncommitted changes present. Commit or stash before branching.", "error");
+					ctx.ui.notify(
+						"Uncommitted changes present. Commit or stash before branching.",
+						"error",
+					);
 					return;
 				}
 
 				if (parsed.worktree) {
 					const root = await repoRoot(pi);
 					if (!root) {
-						ctx.ui.notify("Could not determine the repository root for the worktree.", "error");
+						ctx.ui.notify(
+							"Could not determine the repository root for the worktree.",
+							"error",
+						);
 						return;
 					}
 					worktreePath = parsed.worktreePath
@@ -437,8 +575,16 @@ export default function openspecImplementExtension(pi: ExtensionAPI) {
 				}
 
 				const location = worktreePath ? ` in worktree ${worktreePath}` : "";
-				ctx.ui.notify(`Creating branch ${branchName} from ${parsed.base}${location}...`, "info");
-				const created = await createWorkBranch(pi, branchName, parsed.base, worktreePath);
+				ctx.ui.notify(
+					`Creating branch ${branchName} from ${parsed.base}${location}...`,
+					"info",
+				);
+				const created = await createWorkBranch(
+					pi,
+					branchName,
+					parsed.base,
+					worktreePath,
+				);
 				if (!created.ok) {
 					ctx.ui.notify(`Branch creation failed: ${created.error}`, "error");
 					return;
@@ -450,7 +596,10 @@ export default function openspecImplementExtension(pi: ExtensionAPI) {
 			// Without a worktree the cwd checkout carries the work branch; with one the
 			// cwd stays on the old branch, so report the created branch instead.
 			const branch = workBranch ?? (await currentBranch(pi));
-			ctx.ui.notify(`Audit + implement ${change}${branch ? ` on ${branch}` : ""}`, "info");
+			ctx.ui.notify(
+				`Audit + implement ${change}${branch ? ` on ${branch}` : ""}`,
+				"info",
+			);
 
 			pi.sendUserMessage(
 				buildPrompt({

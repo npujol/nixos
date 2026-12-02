@@ -5,7 +5,9 @@
 	"description": "Headless web search via Brave Search - no browser required",
 	"author": "Mario Zechner",
 	"license": "MIT",
-	"bin": { "brave-search": "./script.js" },
+	"bin": {
+		"brave-search": "./script.js"
+	},
 	"dependencies": {
 		"@mozilla/readability": "^0.6.0",
 		"jsdom": "^27.0.1",

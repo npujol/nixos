@@ -6,9 +6,9 @@
  * pi has exited. Uses osascript; first use triggers a macOS permission prompt.
  */
 
+import { execFile } from "node:child_process";
 import { Type } from "@earendil-works/pi-ai";
 import { defineTool, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { execFile } from "node:child_process";
 
 const OSASCRIPT_TIMEOUT_MS = 60_000;
 
@@ -155,7 +155,11 @@ on run argv
 end run
 `;
 
-function runOsascript(script: string, args: string[], signal?: AbortSignal): Promise<string> {
+function runOsascript(
+	script: string,
+	args: string[],
+	signal?: AbortSignal,
+): Promise<string> {
 	return new Promise((resolve, reject) => {
 		execFile(
 			"osascript",
@@ -182,23 +186,40 @@ function skipWeekend(d: Date, allowWeekend: boolean | undefined): Date {
 		return d;
 	}
 	const shift = d.getDay() === 6 ? 2 : d.getDay() === 0 ? 1 : 0;
-	return new Date(d.getFullYear(), d.getMonth(), d.getDate() + shift, d.getHours(), d.getMinutes());
+	return new Date(
+		d.getFullYear(),
+		d.getMonth(),
+		d.getDate() + shift,
+		d.getHours(),
+		d.getMinutes(),
+	);
 }
 
-function resolveWhen(when: string | undefined, afterHours: number | undefined, allowWeekend?: boolean): Date {
+function resolveWhen(
+	when: string | undefined,
+	afterHours: number | undefined,
+	allowWeekend?: boolean,
+): Date {
 	return skipWeekend(resolveRaw(when, afterHours), allowWeekend);
 }
 
-function resolveRaw(when: string | undefined, afterHours: number | undefined): Date {
+function resolveRaw(
+	when: string | undefined,
+	afterHours: number | undefined,
+): Date {
 	if (afterHours !== undefined) {
 		return new Date(Date.now() + afterHours * 3_600_000);
 	}
 	if (!when) {
-		throw new Error("Provide `when` (YYYY-MM-DDTHH:MM, local time) or `afterHours`.");
+		throw new Error(
+			"Provide `when` (YYYY-MM-DDTHH:MM, local time) or `afterHours`.",
+		);
 	}
 	const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})$/.exec(when.trim());
 	if (!m) {
-		throw new Error(`Invalid \`when\` "${when}". Expected YYYY-MM-DDTHH:MM (local time).`);
+		throw new Error(
+			`Invalid \`when\` "${when}". Expected YYYY-MM-DDTHH:MM (local time).`,
+		);
 	}
 	const [, y, mo, d, h, mi] = m.map(Number);
 	const date = new Date(y, mo - 1, d, h, mi);
@@ -209,7 +230,13 @@ function resolveRaw(when: string | undefined, afterHours: number | undefined): D
 }
 
 function dateParts(d: Date): string[] {
-	return [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes()].map(String);
+	return [
+		d.getFullYear(),
+		d.getMonth() + 1,
+		d.getDate(),
+		d.getHours(),
+		d.getMinutes(),
+	].map(String);
 }
 
 function formatLocal(d: Date): string {
@@ -217,10 +244,20 @@ function formatLocal(d: Date): string {
 }
 
 const whenFields = {
-	when: Type.Optional(Type.String({ description: "Local time, YYYY-MM-DDTHH:MM. Ignored if afterHours is set." })),
-	afterHours: Type.Optional(Type.Number({ description: "Relative: hours from now (e.g. 48)." })),
+	when: Type.Optional(
+		Type.String({
+			description:
+				"Local time, YYYY-MM-DDTHH:MM. Ignored if afterHours is set.",
+		}),
+	),
+	afterHours: Type.Optional(
+		Type.Number({ description: "Relative: hours from now (e.g. 48)." }),
+	),
 	allowWeekend: Type.Optional(
-		Type.Boolean({ description: "Default false: a Saturday/Sunday result moves to Monday, same time." }),
+		Type.Boolean({
+			description:
+				"Default false: a Saturday/Sunday result moves to Monday, same time.",
+		}),
 	),
 };
 
@@ -233,9 +270,17 @@ const calendarEventTool = defineTool({
 		title: Type.String(),
 		...whenFields,
 		durationMinutes: Type.Optional(Type.Number({ description: "Default 30." })),
-		alarmMinutesBefore: Type.Optional(Type.Number({ description: "Notify N minutes before start. Default 0 (at start)." })),
+		alarmMinutesBefore: Type.Optional(
+			Type.Number({
+				description: "Notify N minutes before start. Default 0 (at start).",
+			}),
+		),
 		notes: Type.Optional(Type.String()),
-		calendar: Type.Optional(Type.String({ description: "Calendar name. Default: first writable calendar." })),
+		calendar: Type.Optional(
+			Type.String({
+				description: "Calendar name. Default: first writable calendar.",
+			}),
+		),
 	}),
 
 	async execute(_id, p, signal) {
@@ -253,7 +298,12 @@ const calendarEventTool = defineTool({
 			signal,
 		);
 		return {
-			content: [{ type: "text", text: `Event "${p.title}" created at ${formatLocal(start)} (${result})` }],
+			content: [
+				{
+					type: "text",
+					text: `Event "${p.title}" created at ${formatLocal(start)} (${result})`,
+				},
+			],
 			details: { start: start.toISOString(), result },
 		};
 	},
@@ -268,7 +318,11 @@ const reminderTool = defineTool({
 		title: Type.String(),
 		...whenFields,
 		notes: Type.Optional(Type.String()),
-		list: Type.Optional(Type.String({ description: "Reminders list name. Default list if omitted." })),
+		list: Type.Optional(
+			Type.String({
+				description: "Reminders list name. Default list if omitted.",
+			}),
+		),
 	}),
 
 	async execute(_id, p, signal) {
@@ -279,7 +333,12 @@ const reminderTool = defineTool({
 			signal,
 		);
 		return {
-			content: [{ type: "text", text: `Reminder "${p.title}" due ${formatLocal(due)} (${result})` }],
+			content: [
+				{
+					type: "text",
+					text: `Reminder "${p.title}" due ${formatLocal(due)} (${result})`,
+				},
+			],
 			details: { due: due.toISOString(), result },
 		};
 	},
@@ -288,7 +347,8 @@ const reminderTool = defineTool({
 const listTargetsTool = defineTool({
 	name: "calendar_targets",
 	label: "Calendar targets",
-	description: "List writable calendars and Reminders lists available for calendar_event / reminder_task.",
+	description:
+		"List writable calendars and Reminders lists available for calendar_event / reminder_task.",
 	parameters: Type.Object({}),
 	async execute(_id, _p, signal) {
 		const text = await runOsascript(LIST_SCRIPT, [], signal);
@@ -311,7 +371,9 @@ const reminderUpdateTool = defineTool({
 
 	async execute(_id, p, signal) {
 		const hasDue = p.when !== undefined || p.afterHours !== undefined;
-		const due = hasDue ? resolveWhen(p.when, p.afterHours, p.allowWeekend) : undefined;
+		const due = hasDue
+			? resolveWhen(p.when, p.afterHours, p.allowWeekend)
+			: undefined;
 		const result = await runOsascript(
 			REMINDER_UPDATE_SCRIPT,
 			[
@@ -324,31 +386,50 @@ const reminderUpdateTool = defineTool({
 			],
 			signal,
 		);
-		return { content: [{ type: "text", text: `Reminder updated: ${result}` }], details: { result } };
+		return {
+			content: [{ type: "text", text: `Reminder updated: ${result}` }],
+			details: { result },
+		};
 	},
 });
 
 const reminderDeleteTool = defineTool({
 	name: "reminder_delete",
 	label: "Reminder delete",
-	description: "Delete a Reminders task by id (as returned by reminder_task / reminder_list).",
+	description:
+		"Delete a Reminders task by id (as returned by reminder_task / reminder_list).",
 	parameters: Type.Object({ id: Type.String() }),
 	async execute(_id, p, signal) {
 		const name = await runOsascript(REMINDER_DELETE_SCRIPT, [p.id], signal);
-		return { content: [{ type: "text", text: `Reminder deleted: ${name}` }], details: { name } };
+		return {
+			content: [{ type: "text", text: `Reminder deleted: ${name}` }],
+			details: { name },
+		};
 	},
 });
 
 const reminderListTool = defineTool({
 	name: "reminder_list",
 	label: "Reminder list",
-	description: "List open (not completed) Reminders tasks with their ids and due dates.",
+	description:
+		"List open (not completed) Reminders tasks with their ids and due dates.",
 	parameters: Type.Object({
-		list: Type.Optional(Type.String({ description: "Reminders list name. Default list if omitted." })),
+		list: Type.Optional(
+			Type.String({
+				description: "Reminders list name. Default list if omitted.",
+			}),
+		),
 	}),
 	async execute(_id, p, signal) {
-		const text = await runOsascript(REMINDER_LIST_SCRIPT, [p.list ?? ""], signal);
-		return { content: [{ type: "text", text: text || "(no open reminders)" }], details: {} };
+		const text = await runOsascript(
+			REMINDER_LIST_SCRIPT,
+			[p.list ?? ""],
+			signal,
+		);
+		return {
+			content: [{ type: "text", text: text || "(no open reminders)" }],
+			details: {},
+		};
 	},
 });
 

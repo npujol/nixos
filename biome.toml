@@ -1,0 +1,8 @@
+[fmt]
+write: true
+indent: 2
+line-width: 80
+skip-lines: 0
+max-line-length: 0
+line-ending: "\n"
+<|ref|>max-diagnostics<|/ref|><|det|>75<|/det|>

@@ -2,6 +2,7 @@
   Source: https://github.com/mitsuhiko/agent-stuff/tree/main/skills/mermaid
 -->
 ---
+
 name: mermaid
 description: "Must read guide on creating/editing mermaid charts with valiation tools"
 ---

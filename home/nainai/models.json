@@ -1,26 +1,24 @@
 {
-  "providers": {
-    "openrouter": {
-      "baseUrl": "https://openrouter.ai/api/v1",
-      "api": "openai-completions",
-      "models": [
-        {
-          "id": "openrouter/free",
-          "name": "OpenRouter Free",
-          "reasoning": true,
-          "input": [
-            "text"
-          ],
-          "cost": {
-            "input": 0,
-            "output": 0,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "contextWindow": 32768,
-          "maxTokens": 8192
-        }
-      ]
-    }
-  }
+	"providers": {
+		"openrouter": {
+			"baseUrl": "https://openrouter.ai/api/v1",
+			"api": "openai-completions",
+			"models": [
+				{
+					"id": "openrouter/free",
+					"name": "OpenRouter Free",
+					"reasoning": true,
+					"input": ["text"],
+					"cost": {
+						"input": 0,
+						"output": 0,
+						"cacheRead": 0,
+						"cacheWrite": 0
+					},
+					"contextWindow": 32768,
+					"maxTokens": 8192
+				}
+			]
+		}
+	}
 }

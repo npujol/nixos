@@ -12,10 +12,13 @@
  * `/memory` shows what would be injected for the current cwd.
  */
 
-import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { promises as fs } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
+import type {
+	ExtensionAPI,
+	ExtensionContext,
+} from "@earendil-works/pi-coding-agent";
 
 // ── Spec types ──────────────────────────────────────────────────────────────
 
@@ -45,7 +48,10 @@ type Config = {
 	max_episodes_injected: number;
 };
 
-const DEFAULT_CONFIG: Config = { injection_budget_chars: 6000, max_episodes_injected: 3 };
+const DEFAULT_CONFIG: Config = {
+	injection_budget_chars: 6000,
+	max_episodes_injected: 3,
+};
 
 const GLOBAL_STORE = path.join(
 	process.env.XDG_STATE_HOME || path.join(homedir(), ".local", "state"),
@@ -77,7 +83,9 @@ async function readJsonl<T>(file: string): Promise<T[]> {
 
 async function readConfig(store: string): Promise<Config> {
 	try {
-		const parsed = JSON.parse(await fs.readFile(path.join(store, "config.json"), "utf8"));
+		const parsed = JSON.parse(
+			await fs.readFile(path.join(store, "config.json"), "utf8"),
+		);
 		return {
 			injection_budget_chars:
 				typeof parsed.injection_budget_chars === "number"
@@ -103,7 +111,8 @@ async function readEpisodes(store: string): Promise<Episode[]> {
 	}
 	const files = names.filter((n) => n.endsWith(".jsonl")).sort();
 	const out: Episode[] = [];
-	for (const name of files) out.push(...(await readJsonl<Episode>(path.join(dir, name))));
+	for (const name of files)
+		out.push(...(await readJsonl<Episode>(path.join(dir, name))));
 	return out;
 }
 
@@ -152,7 +161,8 @@ function factKey(f: Fact): string {
 function liveFacts(globalFacts: Fact[], repoFacts: Fact[]): Fact[] {
 	const byKey = new Map<string, Fact>();
 	for (const f of [...globalFacts, ...repoFacts]) {
-		if (f.superseded_by !== null || f.value === null || f.origin !== "user") continue;
+		if (f.superseded_by !== null || f.value === null || f.origin !== "user")
+			continue;
 		byKey.set(factKey(f), f);
 	}
 	return [...byKey.values()];
@@ -174,7 +184,9 @@ function overlap(query: Set<string>, text: string): number {
 }
 
 function inScope(recordScope: string, repoRoot: string | null): boolean {
-	return recordScope === "global" || (repoRoot !== null && recordScope === repoRoot);
+	return (
+		recordScope === "global" || (repoRoot !== null && recordScope === repoRoot)
+	);
 }
 
 function renderFact(f: Fact): string {
@@ -182,7 +194,9 @@ function renderFact(f: Fact): string {
 }
 
 function renderEpisode(e: Episode): string {
-	const failures = e.failures?.length ? ` | wrong turns: ${e.failures.join("; ")}` : "";
+	const failures = e.failures?.length
+		? ` | wrong turns: ${e.failures.join("; ")}`
+		: "";
 	return `PAST ${e.task} (${e.outcome}): ${e.summary}${failures}`;
 }
 
@@ -212,7 +226,8 @@ function select(
 		.sort((a, b) => {
 			const failed = (e: Episode) => (e.failures?.length ? 0 : 1);
 			if (failed(a) !== failed(b)) return failed(a) - failed(b);
-			const byOverlap = overlap(query, renderEpisode(b)) - overlap(query, renderEpisode(a));
+			const byOverlap =
+				overlap(query, renderEpisode(b)) - overlap(query, renderEpisode(a));
 			return byOverlap !== 0 ? byOverlap : b.ts.localeCompare(a.ts);
 		})
 		.slice(0, config.max_episodes_injected);
@@ -240,7 +255,8 @@ function select(
 
 function renderBlock(sel: Selection): string | null {
 	if (sel.lines.length === 0) return null;
-	const tail = sel.omitted > 0 ? `\n[memory: ${sel.omitted} records omitted]` : "";
+	const tail =
+		sel.omitted > 0 ? `\n[memory: ${sel.omitted} records omitted]` : "";
 	return [
 		`<agent-memory scope="${sel.scope}" records="${sel.lines.length}">`,
 		...sel.lines,
@@ -253,14 +269,19 @@ function renderBlock(sel: Selection): string | null {
 async function collect(cwd: string, prompt: string): Promise<Selection> {
 	const repoRoot = await findRepoRoot(cwd);
 	const repoStore = repoRoot ? path.join(repoRoot, REPO_STORE_SUFFIX) : null;
-	const stores = [GLOBAL_STORE, ...(repoStore && (await isDir(repoStore)) ? [repoStore] : [])];
+	const stores = [
+		GLOBAL_STORE,
+		...(repoStore && (await isDir(repoStore)) ? [repoStore] : []),
+	];
 
 	const config = await readConfig(stores[stores.length - 1]);
 	const facts: Fact[][] = [];
 	const episodes: Episode[] = [];
 	const notes: string[] = [];
 	for (const store of stores) {
-		facts.push(await readJsonl<Fact>(path.join(store, "semantic", "facts.jsonl")));
+		facts.push(
+			await readJsonl<Fact>(path.join(store, "semantic", "facts.jsonl")),
+		);
 		episodes.push(...(await readEpisodes(store)));
 		if (repoRoot) notes.push(...(await readNotes(store, repoRoot)));
 	}
@@ -306,7 +327,8 @@ export default function (pi: ExtensionAPI) {
 			const sel = await collect(ctx.cwd, "");
 			const block = renderBlock(sel);
 			ctx.ui.notify(
-				block ?? `no memory for scope ${sel.scope}\nglobal store: ${GLOBAL_STORE}`,
+				block ??
+					`no memory for scope ${sel.scope}\nglobal store: ${GLOBAL_STORE}`,
 				"info",
 			);
 		},

@@ -8,6 +8,7 @@ Rewrite a pattern/context file (`CLAUDE.md`, `AGENTS.md`, `PATTERN.md`, `README`
 # <path/to/module> — <one-line role>
 
 ## <Module> responsibilities
+
 - <verb phrase>
 - <verb phrase>
 

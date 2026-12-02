@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * agent-memory — seeding CLI for the store defined in openspec/specs/agent-memory/design.md.
  *
@@ -14,8 +15,8 @@
  * else the global store with scope=<root>). --global forces scope "global".
  */
 
-import { promises as fs } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
+import { promises as fs } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 
@@ -104,7 +105,10 @@ async function rewriteFacts(store, facts) {
 }
 
 const live = (f) =>
-	!f.__corrupt && f.superseded_by === null && f.value !== null && f.origin === "user";
+	!f.__corrupt &&
+	f.superseded_by === null &&
+	f.value !== null &&
+	f.origin === "user";
 
 async function withLock(store, fn) {
 	await fs.mkdir(store, { recursive: true });
@@ -135,7 +139,11 @@ async function cmdAdd(args, flags) {
 	await withLock(store, async () => {
 		const facts = await readFacts(store);
 		const prior = facts.find(
-			(f) => live(f) && f.scope === scope && f.subject === subject && f.predicate === predicate,
+			(f) =>
+				live(f) &&
+				f.scope === scope &&
+				f.subject === subject &&
+				f.predicate === predicate,
 		);
 		const fact = {
 			id: randomUUID(),
@@ -166,9 +174,17 @@ async function cmdForget(args) {
 	const [id] = args;
 	if (!id) die("usage: agent-memory forget <id>");
 	const root = await findRepoRoot(process.cwd());
-	const stores = [GLOBAL_STORE, ...(root ? [path.join(root, ".pi", "memory")] : [])];
+	const stores = [
+		GLOBAL_STORE,
+		...(root ? [path.join(root, ".pi", "memory")] : []),
+	];
 	for (const store of stores) {
-		if (!(await readFacts(store)).some((f) => !f.__corrupt && f.id?.startsWith(id))) continue;
+		if (
+			!(await readFacts(store)).some(
+				(f) => !f.__corrupt && f.id?.startsWith(id),
+			)
+		)
+			continue;
 		const forgotten = await withLock(store, async () => {
 			// Re-read under the lock: a concurrent add must not be clobbered by a stale rewrite.
 			const facts = await readFacts(store);
@@ -188,7 +204,9 @@ async function cmdForget(args) {
 			return target;
 		});
 		if (!forgotten) continue;
-		console.log(`forgot ${forgotten.id}: ${forgotten.subject} ${forgotten.predicate}`);
+		console.log(
+			`forgot ${forgotten.id}: ${forgotten.subject} ${forgotten.predicate}`,
+		);
 		return;
 	}
 	die(`no fact with id prefix ${id}`);
@@ -196,7 +214,10 @@ async function cmdForget(args) {
 
 async function cmdList(flags) {
 	const root = await findRepoRoot(process.cwd());
-	const stores = [GLOBAL_STORE, ...(root ? [path.join(root, ".pi", "memory")] : [])];
+	const stores = [
+		GLOBAL_STORE,
+		...(root ? [path.join(root, ".pi", "memory")] : []),
+	];
 	let n = 0;
 	for (const store of stores) {
 		for (const f of await readFacts(store)) {

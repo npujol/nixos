@@ -2,6 +2,7 @@
   Source: https://github.com/mitsuhiko/agent-stuff/tree/main/skills/commit
 -->
 ---
+
 name: commit
 description: "Read this skill before making git commits"
 ---
