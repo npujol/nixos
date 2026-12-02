@@ -43,4 +43,6 @@
     enable = true;
     profiles.nainai.isDefault = true;
   };
+
+  programs.devenv.enable = true;
 }

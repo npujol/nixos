@@ -4,6 +4,8 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
+    devenv.url = "github:cachix/devenv";
+    devenv.inputs.nixpkgs.follows = "nixpkgs";
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     nixos-hardware.url = "github:NixOS/nixos-hardware";
@@ -83,6 +85,17 @@
           config.permittedInsecurePackages = [];
         }
     );
+
+    devenv.shells = forAllSystems (system: {
+      default = inputs.devenv.lib.mkShell {
+        pkgs = nixpkgs.legacyPackages.${system};
+        inherit inputs;
+        modules = [
+          ({...}: {devenv.root = toString ./.;})
+          ./devenv.nix
+        ];
+      };
+    });
 
     nixosConfigurations = {
       fnixy = nixpkgs.lib.nixosSystem {
