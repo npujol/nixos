@@ -25,7 +25,6 @@
   };
 
   home.sessionVariables = {
-    # gh expects token contents, not the sops-nix secret path.
     GH_TOKEN = "$(${pkgs.coreutils}/bin/cat ${config.sops.secrets."github-token".path})";
     OBSIDIAN_API_KEY = "$(${pkgs.coreutils}/bin/cat ${config.sops.secrets."obsidian-api-key".path})";
   };
