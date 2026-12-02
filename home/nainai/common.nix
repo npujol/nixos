@@ -5,8 +5,7 @@
   config,
   inputs,
   myPkgs,
-  ...
-}: {
+  ...}: {
   imports = [
     ../../shared/nix.nix
     ../common/features/cmds.nix
@@ -121,7 +120,6 @@
     xh
     zen-browser
     zpaq
-    ollama
     (unstablePkgs.iosevka-bin.override {variant = "SGr-IosevkaTermSS07";})
     (unstablePkgs.ruff)
     (unstablePkgs.typst)
@@ -141,8 +139,9 @@
     geeqie
     darktable
   ];
+
   #--------------------------------------------------------------------
-  #-- Programs & Services Configuration
+  # In this section we configure the user services, such as: mpris-proxy, etc.
   #--------------------------------------------------------------------
   programs = {
     home-manager.enable = true;
