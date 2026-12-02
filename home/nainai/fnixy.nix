@@ -25,8 +25,9 @@
   };
 
   home.sessionVariables = {
-    GH_TOKEN = config.sops.secrets."github-token".path;
-    OBSIDIAN_API_KEY = config.sops.secrets."obsidian-api-key".path;
+    # gh expects token contents, not the sops-nix secret path.
+    GH_TOKEN = "$(${pkgs.coreutils}/bin/cat ${config.sops.secrets."github-token".path})";
+    OBSIDIAN_API_KEY = "$(${pkgs.coreutils}/bin/cat ${config.sops.secrets."obsidian-api-key".path})";
   };
 
   home.packages = with pkgs; [
@@ -35,6 +36,7 @@
     duckdb
     prek
     sqlit-tui
+    calibre
   ];
   manual.manpages.enable = false; # Doc framework is broken, so let's stop updating this
   services.opensnitch-ui.enable = true;

@@ -26,9 +26,10 @@
   };
 
   home.sessionVariables = {
-    GH_TOKEN = config.sops.secrets."github-token".path;
-    OBSIDIAN_API_KEY = config.sops.secrets."obsidian-api-key".path;
+    OBSIDIAN_API_KEY = "$(${pkgs.coreutils}/bin/cat ${config.sops.secrets."obsidian-api-key".path})";
   };
+
+  home.sessionPath = ["$HOME/.local/bin"];
   home.packages = with pkgs; [
     myPkgs.eden-emu
     krita
