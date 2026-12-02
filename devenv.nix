@@ -83,8 +83,6 @@
         args = ["--maxkb" "5120"];
       };
       detect-private-keys.enable = true;
-      detect-aws-credentials.enable = true;
-      detect-credentials.enable = true;
       ripsecrets.enable = true;
       gitleaks.enable = true;
       sops-encrypted = {
