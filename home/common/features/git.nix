@@ -41,6 +41,10 @@
           insteadOf = "https://github.com/";
         };
       };
+      alias = {
+        undone-commit = "reset --soft HEAD~1";
+        co = "checkout";
+      };
     };
   };
 
