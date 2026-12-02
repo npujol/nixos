@@ -42,6 +42,9 @@
     ".pi/agent/APPEND_SYSTEM.md" = {
       source = ./memory/system_append.md;
     };
+    ".pi/agent/models.json" = {
+      source = ./models.json;
+    };
   };
 
   mcpEntries = {
