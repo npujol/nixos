@@ -5,7 +5,8 @@
   config,
   inputs,
   myPkgs,
-  ...}: {
+  ...
+}: {
   imports = [
     ../../shared/nix.nix
     ../common/features/cmds.nix
@@ -124,7 +125,7 @@
     (unstablePkgs.ruff)
     (unstablePkgs.typst)
     (unstablePkgs.wineWow64Packages.staging)
-    nvtopPackages.amd
+    nvtop
     gimp
     sops
     thunar
