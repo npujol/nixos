@@ -68,6 +68,14 @@
             env.GITHUB_TOKEN = "$" + "{GH_TOKEN}";
             description = "GitHub — repositories, issues, PRs, code search";
           };
+          playwright = {
+            command = "npx";
+            args = [
+              "-y"
+              "@playwright/mcp@latest"
+            ];
+            description = "Playwright browser automation — navigate, click, fill, screenshot";
+          };
         };
       };
     };
