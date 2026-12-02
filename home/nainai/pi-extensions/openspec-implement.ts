@@ -3,7 +3,6 @@
  *
  * `/openspec-implement <change>` is the git half of `/openspec-apply-change`:
  * it validates the change with the openspec CLI, creates a work branch off the
- * base branch (default `develop`), and only then hands over to the
  * `openspec-apply-change` skill.
  *
  * Branch name: `--branch <name>` wins; otherwise a ticket id (e.g. `KC-123`)
@@ -17,7 +16,7 @@
  * and is repeated here so it survives a stale config.
  *
  * Options:
- *   --base <branch>    base branch (default develop)
+ *   --base <branch>    base branch (default main)
  *   --branch <name>    explicit work branch name (skips ticket auto-detection)
  *   --no-branch        stay on the current branch
  *   --worktree [path]  create the branch in a git worktree instead of switching
@@ -29,7 +28,7 @@ import type { ExtensionAPI, ExtensionCommandContext } from "@earendil-works/pi-c
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const DEFAULT_BASE = "develop";
+const DEFAULT_BASE = "main";
 
 type ParsedArgs =
 	| {
@@ -347,7 +346,7 @@ Only after phase 1 is reported and every open point has been answered by the use
 export default function openspecImplementExtension(pi: ExtensionAPI) {
 	pi.registerCommand("openspec-implement", {
 		description:
-			'Branch then fact-check and implement an OpenSpec change: /openspec-implement <change> [--base develop] [--branch <name>] [--worktree [path]] [--no-branch] [--extra "..."]',
+			'Branch then fact-check and implement an OpenSpec change: /openspec-implement <change> [--base main] [--branch <name>] [--worktree [path]] [--no-branch] [--extra "..."]',
 		handler: async (args, ctx: ExtensionCommandContext) => {
 			const parsed = parseArgs(args);
 			if (!parsed.ok) {
