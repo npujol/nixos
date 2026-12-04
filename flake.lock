@@ -194,11 +194,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796230872,
-        "narHash": "sha256-9a7gXi6n3D0sDrTLAxe7nPuGnORAJLEUD5RdYAnQaIs=",
+        "lastModified": 1796401240,
+        "narHash": "sha256-glxniXYcE4w6t5i0SSfl2iRT1iNcT6n4J52KEZayFDA=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "143473a3f5ea6e53c3b3160ea2fa1bf0d57c2440",
+        "rev": "d1cf0f656eb69a0d2806b8ca8c58eeaabb71de7c",
         "type": "github"
       },
       "original": {
@@ -218,11 +218,11 @@
         "sokol-tools-bin": "sokol-tools-bin"
       },
       "locked": {
-        "lastModified": 1796071058,
-        "narHash": "sha256-Hz4MA8ZNtvpKM03n13SM/gfy+G6Nv8/W/B41s5m2aXY=",
+        "lastModified": 1796387595,
+        "narHash": "sha256-ijoy/I8iQLyX6ikbeMIUXMB/P0MLdBpmjXg2EPgL80Y=",
         "owner": "leiserfg",
         "repo": "leiserfg-overlay",
-        "rev": "e44c42dee9825176eef42b5c2ab3cc2c8916c366",
+        "rev": "df0d9945774c797a1753efece34c5d005ca84b83",
         "type": "github"
       },
       "original": {
@@ -241,11 +241,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1796228076,
-        "narHash": "sha256-VmjLkxjpC5WDZUTiiKrlcMi6GQfKtS0uhcdm311QVrY=",
+        "lastModified": 1796383335,
+        "narHash": "sha256-BKUyURWq3cfBdaL4L/A/iYy6rEbAyzCabeNND4WYFEQ=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "d029fc76ac85d2ac50c66975edbc2bda5a76f36c",
+        "rev": "b4395da61243d9e08fbcbca904c1907e5f12142d",
         "type": "github"
       },
       "original": {
@@ -262,10 +262,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796066263,
-        "narHash": "sha256-9TEP+jaVLcuU+w/3wOyfYvJjeR4WQrrcjnu41C+FgJo=",
+        "lastModified": 1796349746,
+        "narHash": "sha256-8qRaWb6zlTNtE8VqUDfF4P7pDaUX28mzwXPzgXFaDt4=",
         "ref": "refs/heads/main",
-        "rev": "e71d5fd8811ce96d6d14628bdba4526d2682282b",
+        "rev": "0c276c85a07aad54c3bae41800bb303b201f97b0",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/noctalia-dev/luciole"
@@ -279,10 +279,10 @@
     "nativenif": {
       "flake": false,
       "locked": {
-        "lastModified": 1795791679,
-        "narHash": "sha256-hI1QCtnru+jQN/KDROXcwEFAVNTR9+HdRxxClNfCsh4=",
+        "lastModified": 1796370868,
+        "narHash": "sha256-+bnFtdU6cYva3VlpGsJkYvqY8Ky06FBzgSD3B7DhQSw=",
         "ref": "refs/heads/master",
-        "rev": "1ebff4a817a2f4340da54c64cc07289297ae6a3c",
+        "rev": "d0525c6123d40cd47da89eebf5718268e46e1a3f",
         "shallow": true,
         "submodules": true,
         "type": "git",
@@ -298,10 +298,10 @@
     "nimony": {
       "flake": false,
       "locked": {
-        "lastModified": 1795875478,
-        "narHash": "sha256-7ueOse7wV1U3W5bgd8PrNqkWG9qQDTAt5Sy6dpu0LHM=",
+        "lastModified": 1796379494,
+        "narHash": "sha256-aWyMEB61lFSP0X6aN2L/73lbvXbwm3QK/hTcC4c6294=",
         "ref": "refs/heads/master",
-        "rev": "c1f4a91fc1acca0a9cda192b6f80e9cafe97d041",
+        "rev": "c2fbdfceba7249aafc367408e2e15d2b9c9cb9c4",
         "shallow": true,
         "submodules": true,
         "type": "git",
@@ -400,10 +400,10 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1795761588,
-        "narHash": "sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4=",
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
         "ref": "nixos-unstable",
-        "rev": "78cc855faf4382e44b781c23bf9f456b924ef0e2",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/NixOS/nixpkgs"
@@ -579,11 +579,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795471345,
-        "narHash": "sha256-2p8/wnENYHU2Z79Ir/rpq+V1sMI9mSD6xGAlvlbVBUY=",
+        "lastModified": 1796303628,
+        "narHash": "sha256-iTiR9jR4eQz71CPCpaVSbSRzKqRfwcEDDriQ+GNHLio=",
         "owner": "Mic92",
         "repo": "sops-nix",
-        "rev": "d5abe5e53200ad48254e8e6bd95e6cef94e66577",
+        "rev": "d797e27c9d03344ffafabb8552549441517b04df",
         "type": "github"
       },
       "original": {
@@ -639,11 +639,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796184121,
-        "narHash": "sha256-OF7BsE/6FoxHY0GVDVgCIhHHDH3UR7Bs45/Etg4HG4I=",
+        "lastModified": 1796363145,
+        "narHash": "sha256-rYZ4KHkH0lZ2DwjIs4u0PXpBbghWrs7CzouBMz5zQ/Q=",
         "owner": "0xc000022070",
         "repo": "zen-browser-flake",
-        "rev": "97727b732476f0eb8a4b92a40f95beea8089ccfc",
+        "rev": "14997099cea2696c3b2e7a986e48f562739cf07a",
         "type": "github"
       },
       "original": {
