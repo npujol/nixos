@@ -45,7 +45,8 @@
   home.packages = with pkgs;
   with builtins;
   with lib; [
-    llama-cpp-vulkan
+    myPkgs.llama-cpp-vulkan
+    rclone
     alejandra
     android-tools
     anki
